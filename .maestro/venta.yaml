@@ -42,6 +42,8 @@ name: Vender una planta
 - scrollUntilVisible:
     element: "Cambiar"
 - tapOn: "Cambiar"
+- scrollUntilVisible:
+    element: "Agregar 1"
 - tapOn: "Agregar 1"
 - assertVisible: "Existencias: 8"
 - takeScreenshot: 09-existencias

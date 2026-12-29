@@ -4,6 +4,9 @@ set -uo pipefail
 mkdir -p capturas
 adb install -r "$APK"
 adb shell settings put system screen_off_timeout 1800000
+# que un tropiezo del propio Android virtual no tape la app; si la que cae es la app, se ve abajo
+adb shell settings put global hide_error_dialogs 1
+sleep 15
 adb logcat -c
 maestro test --test-output-dir capturas/maestro ".maestro/$PRUEBA.yaml"
 R=$?
@@ -15,4 +18,8 @@ adb shell dumpsys gfxinfo dev.jeremysanchez.raizcuadrada > capturas/cuadros.txt
 grep -E "FATAL EXCEPTION|ReactNativeJS.*(Error|Unhandled)" -A12 capturas/registro.txt | head -60
 grep -E "TOTAL PSS" capturas/memoria.txt
 grep -E "Total frames|Janky frames:|percentile" capturas/cuadros.txt | head -8
+if grep -qE "Process: dev.jeremysanchez|ANR in dev.jeremysanchez" capturas/registro.txt; then
+  echo "La app se cerró o se quedó sin responder"
+  R=1
+fi
 exit $R
