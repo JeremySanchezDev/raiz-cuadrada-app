@@ -7,6 +7,7 @@ export default function Pestanas() {
   const esperan = porAtender(useDatos()).length;
   return (
     <NativeTabs
+      labelVisibilityMode="labeled"
       backgroundColor={color.blanco}
       tintColor={color.hoja}
       indicatorColor={color.tierno}

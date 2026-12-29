@@ -21,7 +21,5 @@ name: Abrir la caja de la PC
 - tapOn: "Siguiente cliente"
 - tapOn: "Ventas.*"
 - takeScreenshot: 12-ventas-de-los-dos
-- extendedWaitUntil:
-    visible: "nada"
+- waitForAnimationToEnd:
     timeout: 8000
-    optional: true

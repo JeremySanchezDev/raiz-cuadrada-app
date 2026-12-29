@@ -16,6 +16,7 @@ name: Vender una planta
 - takeScreenshot: 02-escanear
 - tapOn: "Ver la cuenta.*"
 - tapOn: "Agregar una unidad de Monstera"
+- tapOn: "Efectivo"
 - tapOn: "S/.200"
 - assertVisible: "Vuelto"
 - takeScreenshot: 03-cuenta
