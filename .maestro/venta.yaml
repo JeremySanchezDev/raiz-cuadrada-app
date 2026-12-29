@@ -45,11 +45,14 @@ name: Vender una planta
 - takeScreenshot: 08-ficha
 - scrollUntilVisible:
     element: "Cambiar"
+# las ventas de ejemplo cambian con la hora: se parte de lo que hay
+- copyTextFrom: "Existencias: .*"
+- evalScript: ${output.queda = Number(maestro.copiedText.replace(/[^0-9]/g, "")) + 1}
 - tapOn: "Cambiar"
 - scrollUntilVisible:
     element: "Agregar 1"
 - tapOn: "Agregar 1"
-- assertVisible: "Existencias: 8"
+- assertVisible: "Existencias: ${output.queda}"
 - takeScreenshot: 09-existencias
 - back
 - tapOn: "Ventas.*"
@@ -60,4 +63,4 @@ name: Vender una planta
 - extendedWaitUntil:
     visible: "Agregar Monstera.*"
     timeout: 30000
-- assertVisible: "Quedan 8"
+- assertVisible: "Quedan ${output.queda}"
