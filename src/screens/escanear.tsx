@@ -13,7 +13,7 @@ import { Texto } from "@/components/texto";
 import { leer, unaVez } from "@/lector";
 import { inicio, useRol } from "@/rol";
 import { articulo, caja, libro, nube, useCaja, useDatos } from "@/tienda";
-import { porAbrir } from "@/screens/equipos";
+import { abrir } from "@/por-abrir";
 import { canto, color, espacio } from "@/theme";
 
 const TITULO = {
@@ -102,7 +102,7 @@ export function Escanear() {
       if (v.que === "tienda" && compra && nube) {
         vibra(true);
         sale.current = true;
-        porAbrir.clave = v.clave;
+        abrir(v.clave);
         router.dismissTo("/mi-tienda");
       } else if (v.que === "pedido" && !compra && para !== "caja") {
         vibra(true);
@@ -111,8 +111,8 @@ export function Escanear() {
       } else if (v.que === "caja" && nube && !compra) {
         vibra(true);
         sale.current = true;
-        porAbrir.clave = v.clave;
-        router.replace("/equipos");
+        abrir(v.clave);
+        router.dismissTo("/equipos");
       } else if (v.que === "planta" && para === "mirar") {
         vibra(true);
         sale.current = true;

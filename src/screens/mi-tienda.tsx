@@ -6,7 +6,7 @@ import { Linea } from "@/components/piezas";
 import { OtroRol } from "@/components/otro-rol";
 import { Texto } from "@/components/texto";
 import { compras, nube, useCompras } from "@/tienda";
-import { porAbrir } from "@/screens/equipos";
+import { abrir, usePorAbrir } from "@/por-abrir";
 import { espacio } from "@/theme";
 
 function Entrar({ clave, alSalir }: { clave: string; alSalir(): void }) {
@@ -57,16 +57,13 @@ function Entrar({ clave, alSalir }: { clave: string; alSalir(): void }) {
 /** En qué tienda compra: la de práctica que trae el celular, o la de alguien que le mostró su código. */
 export function MiTienda() {
   const router = useRouter(),
-    [clave, setClave] = useState(() => porAbrir.clave),
+    clave = usePorAbrir(),
     en = useCompras((s) => s.clave),
     estado = useCompras((s) => s.estado);
-  useEffect(() => {
-    porAbrir.clave = "";
-  }, []);
   return (
     <ScrollView contentContainerStyle={{ gap: espacio.xl, padding: espacio.lg, paddingBottom: espacio.xxl }}>
       {clave ? (
-        <Entrar clave={clave} alSalir={() => setClave("")} />
+        <Entrar key={clave} clave={clave} alSalir={() => abrir("")} />
       ) : (
         <>
           <View style={{ gap: espacio.lg }}>

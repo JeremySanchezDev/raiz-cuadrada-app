@@ -10,7 +10,7 @@ on:
         description: Enlace de una caja o de una tienda para abrirla con la cámara (vacío, la etiqueta de una planta)
         default: ""
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ inputs.cartel }}
   cancel-in-progress: true
 permissions:
   contents: read

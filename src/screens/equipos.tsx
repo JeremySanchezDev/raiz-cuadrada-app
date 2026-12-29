@@ -8,11 +8,9 @@ import { DibujoQr, Falta, Linea, Nada } from "@/components/piezas";
 import { OtroRol } from "@/components/otro-rol";
 import { Texto } from "@/components/texto";
 import { nube, TIENDA, useDatos } from "@/tienda";
+import { abrir, usePorAbrir } from "@/por-abrir";
 import { color, espacio } from "@/theme";
 import { cuantas } from "@/textos";
-
-/** La clave recién escaneada. Pasa en la mano, no en la dirección de la pantalla: es lo único que protege la caja. */
-export const porAbrir: { clave: string } = { clave: "" };
 
 /** Con el código de otra caja. Si aquí ya hay ventas propias, se pregunta antes de cambiarlas. */
 function Entrar({ nube, clave, alSalir }: { nube: Nube; clave: string; alSalir(): void }) {
@@ -179,14 +177,11 @@ function Unir({ nube }: { nube: Nube }) {
   );
 }
 export function Equipos() {
-  const [clave, setClave] = useState(() => porAbrir.clave);
-  useEffect(() => {
-    porAbrir.clave = "";
-  }, []);
+  const clave = usePorAbrir();
   return (
     <ScrollView contentContainerStyle={{ gap: espacio.xl, padding: espacio.lg, paddingBottom: espacio.xxl }}>
       {nube && clave ? (
-        <Entrar nube={nube} clave={clave} alSalir={() => setClave("")} />
+        <Entrar key={clave} nube={nube} clave={clave} alSalir={() => abrir("")} />
       ) : (
         <>
           {nube ? <Unir nube={nube} /> : <Nada>Vista en un navegador, la app guarda solo ahí.</Nada>}
