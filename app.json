@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "Raíz Cuadrada",
+    "slug": "raiz-cuadrada-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/iconos/icono.png",
+    "scheme": "raizcuadrada",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "dev.jeremysanchez.raizcuadrada",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "dev.jeremysanchez.raizcuadrada",
+      "adaptiveIcon": {
+        "backgroundColor": "#1f5a38",
+        "foregroundImage": "./assets/iconos/frente.png",
+        "monochromeImage": "./assets/iconos/mono.png"
+      },
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/iconos/pestana.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/AlegreyaSans-Regular.ttf",
+            "./assets/fonts/AlegreyaSans-Medium.ttf",
+            "./assets/fonts/AlegreyaSans-Bold.ttf",
+            "./assets/fonts/AlegreyaSans-ExtraBold.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La cámara lee los códigos QR de las plantas y de la caja. No guarda fotos.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1f5a38",
+          "image": "./assets/iconos/arranque.png",
+          "imageWidth": 150
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

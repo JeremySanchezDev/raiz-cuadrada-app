@@ -1,0 +1,56 @@
+# Un cliente en caja: se escanea su planta, paga en efectivo y se lleva su nota. Después, el resto de pantallas.
+appId: dev.jeremysanchez.raizcuadrada
+name: Vender una planta
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Agregar Monstera.*"
+    timeout: 60000
+- takeScreenshot: 01-cobrar
+- tapOn: "Escanear"
+- extendedWaitUntil:
+    visible: "Ver la cuenta.*"
+    timeout: 45000
+- assertVisible: "1 de Monstera"
+- takeScreenshot: 02-escanear
+- tapOn: "Ver la cuenta.*"
+- tapOn: "Agregar una unidad de Monstera"
+- tapOn: "S/.200"
+- assertVisible: "Vuelto"
+- takeScreenshot: 03-cuenta
+- tapOn: "Cobrar, .*"
+- assertVisible: "Venta cobrada"
+- takeScreenshot: 04-nota
+- tapOn: "Siguiente cliente"
+- tapOn: "Buscar una planta"
+- inputText: "lavanda"
+- assertVisible: "Agregar Lavanda.*"
+- takeScreenshot: 05-buscar
+- hideKeyboard
+- tapOn: "Pedidos.*"
+- assertVisible: "Por preparar"
+- takeScreenshot: 06-pedidos
+- tapOn: "Ya está listo"
+- tapOn: "Plantas.*"
+- assertVisible: "Todas"
+- takeScreenshot: 07-plantas
+- tapOn: "Monstera.*"
+- assertVisible: "Monstera deliciosa"
+- takeScreenshot: 08-ficha
+- scrollUntilVisible:
+    element: "Cambiar"
+- tapOn: "Cambiar"
+- tapOn: "Agregar 1"
+- assertVisible: "Existencias: 8"
+- takeScreenshot: 09-existencias
+- back
+- tapOn: "Ventas.*"
+- assertVisible: "Cobrado"
+- takeScreenshot: 10-ventas
+# lo vendido sigue ahí después de cerrar la app
+- launchApp
+- extendedWaitUntil:
+    visible: "Agregar Monstera.*"
+    timeout: 30000
+- assertVisible: "Quedan 8"

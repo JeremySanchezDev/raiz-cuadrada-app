@@ -1,0 +1,27 @@
+# El cartel es el código de una caja abierta en la PC: la app la abre y vende en ella.
+appId: dev.jeremysanchez.raizcuadrada
+name: Abrir la caja de la PC
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Agregar Monstera.*"
+    timeout: 60000
+- tapOn: "Escanear"
+- extendedWaitUntil:
+    visible: "Ya es la misma caja"
+    timeout: 60000
+- takeScreenshot: 11-misma-caja
+- tapOn: "Ir a cobrar"
+- tapOn: "Agregar Calatea.*"
+- tapOn: "Calatea orbifolia, .*"
+- tapOn: "Yape"
+- tapOn: "Cobrar, .*"
+- assertVisible: "Venta cobrada"
+- tapOn: "Siguiente cliente"
+- tapOn: "Ventas.*"
+- takeScreenshot: 12-ventas-de-los-dos
+- extendedWaitUntil:
+    visible: "nada"
+    timeout: 8000
+    optional: true

@@ -1,0 +1,9 @@
+node_modules
+.expo
+android
+ios
+dist
+src/motor
+src/vivero
+package-lock.json
+AGENTS.md
