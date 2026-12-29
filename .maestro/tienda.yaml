@@ -1,0 +1,43 @@
+# El cartel es el código para clientes de una caja abierta en la PC: la app pide en ella.
+appId: dev.jeremysanchez.raizcuadrada
+name: Pedir en la tienda de otro
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Vengo a comprar.*"
+    timeout: 60000
+- tapOn: "Vengo a comprar.*"
+- extendedWaitUntil:
+    visible: "Agregar Monstera"
+    timeout: 15000
+- tapOn: "De práctica. Tienda y rol"
+- takeScreenshot: 41-tienda-y-rol
+- tapOn: "Escanear una tienda"
+- extendedWaitUntil:
+    visible: "Ya estás en la tienda"
+    timeout: 60000
+- takeScreenshot: 42-ya-estas
+- tapOn: "Ver las plantas"
+- assertVisible: "Conectada. Tienda y rol"
+- tapOn: "Agregar Monstera"
+- tapOn: "Ver mi pedido"
+- tapOn: "Tu nombre"
+- inputText: "Rosa"
+- hideKeyboard
+- tapOn: "Yape"
+- tapOn: "Hacer el pedido.*"
+- extendedWaitUntil:
+    visible: "Pedido hecho"
+    timeout: 20000
+- takeScreenshot: 43-pedido
+# la tienda 3D está abierta en la PC: ahí se prepara y se recoge
+- extendedWaitUntil:
+    visible: "Listo para recoger"
+    timeout: 120000
+- takeScreenshot: 44-listo
+- extendedWaitUntil:
+    visible: "Entregado"
+    timeout: 120000
+- waitForAnimationToEnd
+- takeScreenshot: 45-entregado

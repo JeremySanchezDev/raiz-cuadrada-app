@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enlaceCaja, enlaceDe } from "@motor/codigo";
+import { enlaceCaja, enlaceDe, enlacePedido, enlaceTienda } from "@motor/codigo";
 import { ARTICULOS } from "@/vivero/articulos";
 import { leer, unaVez } from "./lector";
 
@@ -22,6 +22,12 @@ describe("leer un código", () => {
       falta: "Ese código abre la caja de Al Cubo.",
     });
     expect(leer(enlaceCaja("raiz-cuadrada", "corta"), IDS).que).toBe("nada");
+  });
+  it("distingue el código para clientes y el de un pedido", () => {
+    expect(leer(enlaceTienda("raiz-cuadrada", CLAVE), IDS)).toEqual({ que: "tienda", clave: CLAVE });
+    expect(leer(enlacePedido("raiz-cuadrada", "R2912-ACD"), IDS)).toEqual({ que: "pedido", numero: "R2912-ACD" });
+    for (const x of [enlacePedido("raiz-cuadrada", "R2912-ACD?x"), enlaceTienda("raiz-cuadrada", "corta")])
+      expect(leer(x, IDS).que).toBe("nada");
   });
   it("dice por qué no sirve lo demás", () => {
     expect(leer(enlaceDe("al-cubo", "ryzen-5"), IDS)).toMatchObject({ falta: expect.stringContaining("Al Cubo") });

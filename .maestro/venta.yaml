@@ -5,8 +5,12 @@ name: Vender una planta
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Agregar Monstera.*"
+    visible: "Atiendo la tienda.*"
     timeout: 60000
+- tapOn: "Atiendo la tienda.*"
+- extendedWaitUntil:
+    visible: "Agregar Monstera.*"
+    timeout: 15000
 - takeScreenshot: 01-cobrar
 - tapOn: "Escanear"
 - extendedWaitUntil:

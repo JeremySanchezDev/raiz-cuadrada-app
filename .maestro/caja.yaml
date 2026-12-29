@@ -5,8 +5,12 @@ name: Abrir la caja de la PC
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Agregar Monstera.*"
+    visible: "Atiendo la tienda.*"
     timeout: 60000
+- tapOn: "Atiendo la tienda.*"
+- extendedWaitUntil:
+    visible: "Agregar Monstera.*"
+    timeout: 15000
 - tapOn: "Escanear"
 - extendedWaitUntil:
     visible: "Ya es la misma caja"

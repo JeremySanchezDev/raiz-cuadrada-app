@@ -123,7 +123,7 @@ export function Recibo() {
           alTocar={() => void Share.share({ message: comoTexto(v, libro.catalogo) }).catch(() => undefined)}
           style={{ flex: nueva ? undefined : 1 }}
         />
-        {nueva && <Boton texto="Siguiente cliente" alTocar={() => router.dismissTo("/")} style={{ flex: 1 }} />}
+        {nueva && <Boton texto="Siguiente cliente" alTocar={() => router.dismissTo("/vende")} style={{ flex: 1 }} />}
       </View>
     </View>
   );

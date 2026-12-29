@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, Share, View } from "react-native";
-import { enlaceCaja } from "@motor/codigo";
+import { enlaceCaja, enlaceTienda } from "@motor/codigo";
 import type { Nube } from "@motor/ventas/nube";
 import { Boton } from "@/components/boton";
 import { DibujoQr, Falta, Linea, Nada } from "@/components/piezas";
+import { OtroRol } from "@/components/otro-rol";
 import { Texto } from "@/components/texto";
 import { nube, TIENDA, useDatos } from "@/tienda";
 import { color, espacio } from "@/theme";
@@ -53,7 +54,7 @@ function Entrar({ nube, clave, alSalir }: { nube: Nube; clave: string; alSalir()
       {paso === "bien" && (
         <>
           <Texto>Lo que se venda en un equipo aparece en el otro en unos segundos.</Texto>
-          <Boton texto="Ir a cobrar" alTocar={() => router.dismissTo("/")} />
+          <Boton texto="Ir a cobrar" alTocar={() => router.dismissTo("/vende")} />
         </>
       )}
       {paso === "no-hay" && (
@@ -69,6 +70,46 @@ function Entrar({ nube, clave, alSalir }: { nube: Nube; clave: string; alSalir()
           <Boton texto="Ahora no" variante="callado" alTocar={alSalir} />
         </>
       )}
+    </View>
+  );
+}
+/** El que se puede poner a la vista: con él se compra, pero no se abre la caja. */
+function ParaClientes({ nube }: { nube: Nube }) {
+  const [enlace, setEnlace] = useState(""),
+    [falta, setFalta] = useState(""),
+    [espera, setEspera] = useState(false),
+    mostrar = async (): Promise<void> => {
+      setEspera(true);
+      const c = await nube.paraClientes();
+      setEspera(false);
+      setEnlace(c ? enlaceTienda(TIENDA, c) : "");
+      setFalta(c ? "" : "No hay conexión. Revisa el internet del celular y vuelve a intentarlo.");
+    };
+  return (
+    <View style={{ gap: espacio.lg }}>
+      <Texto de="portada">Recibe pedidos de clientes</Texto>
+      <Texto>
+        Tus clientes escanean este código desde la app, entrando como clientes. Ven lo que queda y te hacen pedidos.
+      </Texto>
+      {enlace ? (
+        <>
+          <View style={{ alignSelf: "center", width: 260, height: 260, backgroundColor: color.blanco }}>
+            <DibujoQr texto={enlace} nombre="Código QR para tus clientes" />
+          </View>
+          <Texto de="menor" tinta="savia2">
+            Con este código no se ve lo que vendes ni se abre tu caja: puedes ponerlo a la vista.
+          </Texto>
+        </>
+      ) : (
+        <Boton
+          texto={espera ? "Preparando el código…" : "Mostrar el código para clientes"}
+          icono="qr"
+          variante="secundario"
+          apagado={espera}
+          alTocar={() => void mostrar()}
+        />
+      )}
+      <Falta>{falta}</Falta>
     </View>
   );
 }
@@ -122,7 +163,7 @@ function Unir({ nube }: { nube: Nube }) {
           <>
             <Texto>Muestra un código para abrir esta misma caja en otro celular o en la PC.</Texto>
             <Boton
-              texto={espera ? "Preparando el código…" : "Mostrar el código"}
+              texto={espera ? "Preparando el código…" : "Mostrar el código de la caja"}
               icono="qr"
               variante="secundario"
               apagado={espera}
@@ -132,6 +173,8 @@ function Unir({ nube }: { nube: Nube }) {
         )}
         <Falta>{falta}</Falta>
       </View>
+      <Linea />
+      <ParaClientes nube={nube} />
     </>
   );
 }
@@ -140,10 +183,17 @@ export function Equipos() {
   useEffect(() => {
     porAbrir.clave = "";
   }, []);
-  if (!nube) return <Nada>Vista en un navegador, la app guarda solo ahí.</Nada>;
   return (
     <ScrollView contentContainerStyle={{ gap: espacio.xl, padding: espacio.lg, paddingBottom: espacio.xxl }}>
-      {clave ? <Entrar nube={nube} clave={clave} alSalir={() => setClave("")} /> : <Unir nube={nube} />}
+      {nube && clave ? (
+        <Entrar nube={nube} clave={clave} alSalir={() => setClave("")} />
+      ) : (
+        <>
+          {nube ? <Unir nube={nube} /> : <Nada>Vista en un navegador, la app guarda solo ahí.</Nada>}
+          <Linea />
+          <OtroRol />
+        </>
+      )}
     </ScrollView>
   );
 }

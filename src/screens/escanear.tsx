@@ -11,6 +11,7 @@ import { Icono, type NombreIcono } from "@/components/icono";
 import { Cantidad, Falta, Foto } from "@/components/piezas";
 import { Texto } from "@/components/texto";
 import { leer, unaVez } from "@/lector";
+import { inicio, useRol } from "@/rol";
 import { articulo, caja, libro, nube, useCaja, useDatos } from "@/tienda";
 import { porAbrir } from "@/screens/equipos";
 import { canto, color, espacio } from "@/theme";
@@ -19,8 +20,17 @@ const TITULO = {
   cobrar: "Escanea lo que lleva",
   mirar: "Escanea una planta",
   caja: "Escanea el código de la PC",
+  tienda: "Escanea el código de la tienda",
+  pedido: "Escanea el código del pedido",
 } as const;
 
+/** Un código de la tienda, pero no el que hace falta aquí. */
+const NO_ES = {
+  planta: "Ese es el código de una planta. Busca el otro.",
+  caja: "Ese código abre la caja: es para quien vende. Pide el de clientes.",
+  tienda: "Ese código es para clientes. El de la caja está en «Para quien vende».",
+  pedido: "Ese es el código de un pedido. Se muestra en la caja al recogerlo.",
+} as const;
 function Redondo({ de, dice, alTocar, si }: { de: NombreIcono; dice: string; alTocar(): void; si?: boolean }) {
   return (
     <Pressable
@@ -67,7 +77,8 @@ function Mira() {
 export function Escanear() {
   const router = useRouter(),
     q = useLocalSearchParams<{ para?: string }>().para,
-    para = q === "mirar" || q === "caja" ? q : "cobrar",
+    compra = useRol((s) => s.rol) === "compra",
+    para = q === "mirar" || q === "caja" || q === "tienda" || q === "pedido" ? q : compra ? "mirar" : "cobrar",
     m = useSafeAreaInsets(),
     enfocada = useIsFocused(),
     [permiso, pedir] = useCameraPermissions(),
@@ -80,7 +91,7 @@ export function Escanear() {
     { lineas, hecha } = useCaja(),
     n = hecha ? 0 : unidades(lineas),
     lleva = ultimo ? cuantos(lineas, ultimo) : 0,
-    volver = (): void => (router.canGoBack() ? router.back() : router.replace("/")),
+    volver = (): void => (router.canGoBack() ? router.back() : router.replace(inicio())),
     vibra = (bien: boolean): void =>
       void Haptics.notificationAsync(
         bien ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error,
@@ -88,7 +99,16 @@ export function Escanear() {
     alVer = (texto: string): void => {
       if (sale.current || !(nuevo.current ??= unaVez())(texto)) return;
       const v = leer(texto, libro.catalogo.keys());
-      if (v.que === "caja" && nube) {
+      if (v.que === "tienda" && compra && nube) {
+        vibra(true);
+        sale.current = true;
+        porAbrir.clave = v.clave;
+        router.dismissTo("/mi-tienda");
+      } else if (v.que === "pedido" && !compra && para !== "caja") {
+        vibra(true);
+        sale.current = true;
+        router.replace({ pathname: "/entrega/[numero]", params: { numero: v.numero } });
+      } else if (v.que === "caja" && nube && !compra) {
         vibra(true);
         sale.current = true;
         porAbrir.clave = v.clave;
@@ -104,9 +124,7 @@ export function Escanear() {
         setFalta(va ? "" : caja.use.getState().falta);
       } else {
         vibra(false);
-        setFalta(
-          v.que === "nada" ? v.falta : v.que === "planta" ? "Ese es el código de una planta. Busca el de la caja." : "",
-        );
+        setFalta(v.que === "nada" ? v.falta : NO_ES[v.que]);
       }
     };
   if (!permiso) return <View style={{ flex: 1, backgroundColor: color.savia }} />;
@@ -193,6 +211,10 @@ export function Escanear() {
         <Falta>{falta}</Falta>
         {para === "caja" ? (
           <Texto>En la PC abre el sistema de ventas, entra a «Usar en otro equipo» y apunta aquí a ese código.</Texto>
+        ) : para === "tienda" ? (
+          <Texto>Quien atiende lo tiene en su sistema de ventas, en «Usar en otro equipo», «Para tus clientes».</Texto>
+        ) : para === "pedido" ? (
+          !falta && <Texto tinta="savia2">El cliente lo tiene en su app, en «Mis compras».</Texto>
         ) : ultimo && lleva > 0 ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.md }}>
             <Foto id={ultimo} />
@@ -208,7 +230,7 @@ export function Escanear() {
           !falta && (
             <Texto tinta="savia2">
               {para === "mirar"
-                ? "Apunta al QR de su etiqueta para ver cómo cuidarla."
+                ? `Apunta al QR de su etiqueta para ver cómo cuidarla${compra ? " y llevarla" : ""}.`
                 : "Apunta al QR de cada etiqueta: se suma sola a la cuenta."}
             </Texto>
           )

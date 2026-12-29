@@ -1,6 +1,6 @@
 import { soles } from "@motor/dinero";
 import type { Pago } from "@motor/pagos";
-import { type Articulo, type Estado, type Venta, vuelto } from "@motor/ventas/libro";
+import { aDomicilio, type Articulo, type Estado, type Venta, vuelto } from "@motor/ventas/libro";
 
 /** En el mostrador el efectivo va primero: es lo que se cuenta con las manos. */
 export const EN_CAJA: readonly (readonly [Pago, string])[] = [
@@ -16,6 +16,14 @@ export const ESTADO: Record<Estado, string> = {
   entregada: "Entregado",
   anulada: "Anulado",
 };
+/** En qué va un pedido, dicho a quien lo hizo. */
+export const comoVa = (v: Venta): string =>
+  ({
+    "por-preparar": "Lo están preparando",
+    lista: aDomicilio(v) ? "Listo para enviártelo" : "Listo para recoger",
+    entregada: "Entregado",
+    anulada: "Anulado por la tienda",
+  })[v.estado];
 export const cuantas = (n: number, una: string, varias = `${una}s`): string => `${n} ${n === 1 ? una : varias}`;
 
 const HORA = new Intl.DateTimeFormat("es-PE", { hour: "numeric", minute: "2-digit" }),

@@ -1,24 +1,12 @@
 import { NativeTabs } from "expo-router/native-tabs";
 import { porAtender } from "@motor/ventas/resumen";
+import { PESTANAS } from "@/components/pestanas";
 import { useDatos } from "@/tienda";
-import { color, familia } from "@/theme";
 
 export default function Pestanas() {
   const esperan = porAtender(useDatos()).length;
   return (
-    <NativeTabs
-      labelVisibilityMode="labeled"
-      backgroundColor={color.blanco}
-      tintColor={color.hoja}
-      indicatorColor={color.tierno}
-      rippleColor={color.vidrio}
-      badgeBackgroundColor={color.hoja}
-      labelStyle={{
-        default: { fontFamily: familia.media, color: color.savia2 },
-        selected: { fontFamily: familia.fuerte, color: color.savia },
-      }}
-      iconColor={{ default: color.savia2, selected: color.savia }}
-    >
+    <NativeTabs {...PESTANAS}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Cobrar</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="basket" md="point_of_sale" />

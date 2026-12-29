@@ -17,11 +17,12 @@ const REPO = "https://raw.githubusercontent.com/JeremySanchezDev/tiendas-3d/main
   },
   QUE = [
     ...["codigo", "dinero", "pagos", "qr"].map((n) => `motor/src/${n}.ts`),
-    ...["libro", "guardado", "ejemplo", "caja", "resumen", "nube"].map((n) => `motor/src/ventas/${n}.ts`),
+    ...["libro", "guardado", "ejemplo", "caja", "resumen", "nube", "vitrina"].map((n) => `motor/src/ventas/${n}.ts`),
     "vivero/src/articulos.ts",
     "vivero/src/datos/productos.ts",
     "vivero/src/datos/precios.ts",
     "vivero/src/datos/colores.ts",
+    "vivero/src/datos/pedido.ts",
   ],
   lee = async (ruta) => {
     if (aqui) return readFile(join(aqui, ruta));

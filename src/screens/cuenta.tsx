@@ -86,7 +86,7 @@ export function Cuenta() {
         <Texto de="titulo">La cuenta está vacía</Texto>
         <Texto tinta="savia2">Escanea las plantas que trae el cliente o búscalas por su nombre.</Texto>
         <Boton texto="Escanear" icono="escanear" variante="brote" alTocar={() => router.replace("/escanear")} />
-        <Boton texto="Buscar por nombre" variante="secundario" alTocar={() => router.dismissTo("/")} />
+        <Boton texto="Buscar por nombre" variante="secundario" alTocar={() => router.dismissTo("/vende")} />
       </View>
     );
   return (

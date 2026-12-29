@@ -6,12 +6,13 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { enlaceDe } from "@motor/codigo";
 import { cuantos, soles } from "@motor/dinero";
-import { hay } from "@motor/ventas/libro";
 import { Boton } from "@/components/boton";
 import { Icono, SignoLuz } from "@/components/icono";
 import { Cantidad, DibujoQr, Falta, franja, Linea, Nada, Opciones, Quedan } from "@/components/piezas";
 import { Texto } from "@/components/texto";
-import { caja, libro, TIENDA, useCaja, useDatos } from "@/tienda";
+import { agregar, llevar, useCarrito } from "@/compra";
+import { useRol } from "@/rol";
+import { caja, libro, TIENDA, useCaja, useHay } from "@/tienda";
 import { color, espacio } from "@/theme";
 import { existe, LUCES, MASCOTAS, type Producto, producto } from "@/vivero/datos/productos";
 import { FOTOS } from "@/vivero/fotos";
@@ -39,7 +40,7 @@ function Existencias({ p }: { p: Producto }) {
     [m, setM] = useState<(typeof MOTIVOS)[number][0]>("compra"),
     [n, setN] = useState(1),
     [falta, setFalta] = useState(""),
-    quedan = hay(useDatos(), p.id),
+    quedan = useHay(p.id),
     guardar = async (): Promise<void> => {
       const r = await libro.hacer({ t: "mover", id: p.id, n: m === "merma" ? -n : n, motivo: m });
       setFalta(r.bien ? "" : r.falta);
@@ -75,11 +76,13 @@ export function Planta() {
   const router = useRouter(),
     { id } = useLocalSearchParams<{ id: string }>(),
     abajo = useSafeAreaInsets().bottom,
-    d = useDatos(),
-    lleva = useCaja((s) => (s.hecha ? 0 : cuantos(s.lineas, id)));
+    compra = useRol((s) => s.rol) === "compra",
+    enCuenta = useCaja((s) => (s.hecha ? 0 : cuantos(s.lineas, id))),
+    enPedido = useCarrito((s) => cuantos(s.lineas, id)),
+    lleva = compra ? enPedido : enCuenta,
+    quedan = useHay(id);
   if (!existe(id)) return <Nada>Esa planta no está en la tienda.</Nada>;
-  const p = producto(id),
-    quedan = hay(d, id);
+  const p = producto(id);
   return (
     <View style={{ flex: 1, backgroundColor: color.papel }}>
       <Stack.Screen options={{ title: p.nombre }} />
@@ -126,8 +129,12 @@ export function Planta() {
             </Cuidado>
           </View>
           <Linea />
-          <Existencias p={p} />
-          <Linea />
+          {!compra && (
+            <>
+              <Existencias p={p} />
+              <Linea />
+            </>
+          )}
           <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.lg }}>
             <View style={{ width: 124, height: 124, backgroundColor: color.blanco }}>
               <DibujoQr texto={enlaceDe(TIENDA, id)} nombre={`Código QR de ${p.nombre}`} />
@@ -154,11 +161,29 @@ export function Planta() {
           borderColor: color.linea,
         }}
       >
-        {lleva > 0 && <Cantidad id={id} n={lleva} tope={quedan} alCambiar={(n) => caja.poner(id, n)} />}
+        {lleva > 0 && (
+          <Cantidad id={id} n={lleva} tope={quedan} alCambiar={(n) => (compra ? llevar(id, n) : caja.poner(id, n))} />
+        )}
         <Boton
-          texto={lleva ? "Ver la cuenta" : quedan ? "Agregar a la cuenta" : "Agotada"}
+          texto={
+            lleva
+              ? compra
+                ? "Ver mi pedido"
+                : "Ver la cuenta"
+              : quedan
+                ? `Agregar a ${compra ? "mi pedido" : "la cuenta"}`
+                : "Agotada"
+          }
           apagado={!lleva && !quedan}
-          alTocar={() => (lleva ? router.push("/cuenta") : void caja.pasar(id))}
+          alTocar={() =>
+            lleva
+              ? compra
+                ? router.dismissTo("/compra/pedido")
+                : router.push("/cuenta")
+              : compra
+                ? agregar(id)
+                : void caja.pasar(id)
+          }
           style={{ flex: 1 }}
         />
       </View>

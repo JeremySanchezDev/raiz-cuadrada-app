@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       cartel:
-        description: Enlace de una caja para abrirla con la cámara (vacío, la etiqueta de una planta)
+        description: Enlace de una caja o de una tienda para abrirla con la cámara (vacío, la etiqueta de una planta)
         default: ""
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
@@ -80,7 +80,7 @@ jobs:
         env:
           APK: virtual.apk
           CARTEL: ${{ inputs.cartel }}
-          PRUEBA: ${{ inputs.cartel && 'caja' || 'venta' }}
+          PRUEBA: ${{ contains(inputs.cartel, '#tienda=') && 'tienda' || inputs.cartel && 'caja' || 'venta' }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
         with:
           api-level: 34

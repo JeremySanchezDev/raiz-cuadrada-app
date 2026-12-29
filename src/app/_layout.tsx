@@ -6,16 +6,24 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useFuentes } from "@/fuentes";
-import { nube } from "@/tienda";
+import { useRol } from "@/rol";
+import { compras, nube } from "@/tienda";
 import { color, familia } from "@/theme";
-
-export const unstable_settings = { anchor: "(tabs)" };
 
 /** Mientras la app está a la vista mira si otro equipo vendió, y al volver la conexión envía lo pendiente. */
 function useNubeAlDia(): void {
+  const compra = useRol((s) => s.rol) === "compra";
   useEffect(() => {
-    const n = nube;
-    if (!n) return;
+    if (!nube) return;
+    const caja = nube,
+      // quien compra mira la tienda donde está; si es la de este celular, la caja puede estar unida a una PC
+      n = {
+        seguir: () => {
+          const D = [caja.seguir(), ...(compra ? [compras.seguir()] : [])];
+          return () => D.forEach((deja) => deja());
+        },
+        sincronizar: () => Promise.all([caja.sincronizar(), ...(compra ? [compras.mirar()] : [])]),
+      };
     let deja: (() => void) | null = null,
       habia = true;
     const mira = (estado: string): void => {
@@ -37,7 +45,7 @@ function useNubeAlDia(): void {
       app.remove();
       red.remove();
     };
-  }, []);
+  }, [compra]);
 }
 export default function Raiz() {
   const lista = useFuentes();
@@ -56,7 +64,9 @@ export default function Raiz() {
           contentStyle: { backgroundColor: color.papel },
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="index" options={{ headerShown: false, animation: "none" }} />
+        <Stack.Screen name="vende" options={{ headerShown: false, animation: "fade", title: "" }} />
+        <Stack.Screen name="compra" options={{ headerShown: false, animation: "fade", title: "" }} />
         <Stack.Screen
           name="escanear"
           options={{ headerShown: false, animation: "fade", presentation: "fullScreenModal" }}
@@ -64,7 +74,10 @@ export default function Raiz() {
         <Stack.Screen name="cuenta" options={{ title: "Cuenta del cliente" }} />
         <Stack.Screen name="planta/[id]" options={{ title: "" }} />
         <Stack.Screen name="venta/[numero]" options={{ title: "Nota de venta" }} />
-        <Stack.Screen name="equipos" options={{ title: "Una caja, varios equipos" }} />
+        <Stack.Screen name="mio/[numero]" options={{ title: "Tu pedido" }} />
+        <Stack.Screen name="entrega/[numero]" options={{ title: "Entregar un pedido" }} />
+        <Stack.Screen name="mi-tienda" options={{ title: "Tienda y rol" }} />
+        <Stack.Screen name="equipos" options={{ title: "Equipos y rol" }} />
       </Stack>
     </KeyboardProvider>
   );

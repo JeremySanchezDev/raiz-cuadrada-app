@@ -3,8 +3,8 @@ import { useMemo } from "react";
 import { type ColorValue, Pressable, ScrollView, TextInput, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { qr } from "@motor/qr";
-import { hay, POCO } from "@motor/ventas/libro";
-import { articulo, useDatos } from "@/tienda";
+import { POCO } from "@motor/ventas/libro";
+import { articulo, useHay } from "@/tienda";
 import { canto, color, DEDO, espacio, letra } from "@/theme";
 import { FRANJA } from "@/vivero/datos/colores";
 import { producto } from "@/vivero/datos/productos";
@@ -37,7 +37,7 @@ export function Foto({ id, t = 60 }: { id: string; t?: number }) {
 }
 /** Cuántos quedan. Con pocos o ninguno lo dice también con un dibujo, no solo con color. */
 export function Quedan({ id }: { id: string }) {
-  const n = hay(useDatos(), id),
+  const n = useHay(id),
     poco = n <= POCO;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.xs }}>
@@ -48,7 +48,7 @@ export function Quedan({ id }: { id: string }) {
     </View>
   );
 }
-function BotonRedondo({
+export function BotonRedondo({
   de,
   dice,
   alTocar,

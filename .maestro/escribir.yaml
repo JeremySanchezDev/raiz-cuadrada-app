@@ -5,8 +5,12 @@ name: Escribir en los campos
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Agregar Monstera.*"
+    visible: "Atiendo la tienda.*"
     timeout: 60000
+- tapOn: "Atiendo la tienda.*"
+- extendedWaitUntil:
+    visible: "Agregar Monstera.*"
+    timeout: 15000
 - tapOn: "Buscar una planta"
 - inputText: "lavanda"
 - waitForAnimationToEnd

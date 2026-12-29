@@ -1,0 +1,54 @@
+# Los dos lados del mostrador en un mismo celular: como cliente se pide, como vendedor se prepara y se entrega.
+appId: dev.jeremysanchez.raizcuadrada
+name: Pedir como cliente y entregar como vendedor
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Vengo a comprar.*"
+    timeout: 60000
+- takeScreenshot: 31-roles
+- tapOn: "Vengo a comprar.*"
+- extendedWaitUntil:
+    visible: "Agregar Monstera"
+    timeout: 15000
+- tapOn: "Agregar Monstera"
+- assertVisible: "1 de Monstera"
+- takeScreenshot: 32-catalogo
+- tapOn: "Ver mi pedido"
+- assertVisible: "¿Cómo lo recibes?"
+- tapOn: "Hacer el pedido.*"
+- assertVisible: "Escribe tu nombre.*"
+- tapOn: "Tu nombre"
+- inputText: "Rosa"
+- waitForAnimationToEnd
+- takeScreenshot: 33-escribir-nombre
+- hideKeyboard
+- tapOn: "Al recogerlo"
+- takeScreenshot: 34-pedido
+- tapOn: "Hacer el pedido.*"
+- assertVisible: "Pedido hecho"
+- takeScreenshot: 35-codigo
+- tapOn: "Seguir mirando plantas"
+- tapOn: "Mis compras.*"
+- assertVisible: "Lo están preparando.*"
+- takeScreenshot: 36-mis-compras
+- tapOn: "Lo están preparando.*"
+- scrollUntilVisible:
+    element: "Atenderlo como vendedor"
+- tapOn: "Atenderlo como vendedor"
+- assertVisible: "Rosa"
+- tapOn: "Ya está listo"
+- takeScreenshot: 37-entregar
+- tapOn: "Cobrar y entregar"
+- assertVisible: "Pedido entregado"
+- tapOn: "Volver"
+- assertVisible: "Por preparar"
+- tapOn: "Solo en este celular. Equipos y rol"
+- scrollUntilVisible:
+    element: "Cambiar a cliente"
+- takeScreenshot: 38-equipos
+- tapOn: "Cambiar a cliente"
+- tapOn: "Mis compras.*"
+- assertVisible: "Entregado.*"
+- takeScreenshot: 39-entregado

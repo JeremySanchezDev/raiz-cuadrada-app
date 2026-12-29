@@ -1,14 +1,25 @@
-import { enlaceCaja, leerCodigo, TIENDAS } from "@motor/codigo";
+import { enlaceCaja, enlacePedido, enlaceTienda, leerCodigo, TIENDAS } from "@motor/codigo";
 
 /** Lo que dice un código visto por la cámara. */
-export type Visto = { que: "planta"; id: string } | { que: "caja"; clave: string } | { que: "nada"; falta: string };
+export type Visto =
+  | { que: "planta"; id: string }
+  | { que: "caja" | "tienda"; clave: string }
+  | { que: "pedido"; numero: string }
+  | { que: "nada"; falta: string };
 
-const CLAVE = /^[\w-]{32,64}$/;
+const CLAVE = /^[\w-]{32,64}$/,
+  NUMERO = /^R\d{4}-[A-Z]{3}$/;
 export function leer(texto: string, ids: Iterable<string>): Visto {
   const t = texto.trim(),
     aqui = enlaceCaja("raiz-cuadrada", ""),
-    alla = enlaceCaja("al-cubo", "");
+    alla = enlaceCaja("al-cubo", ""),
+    tienda = enlaceTienda("raiz-cuadrada", ""),
+    pedido = enlacePedido("raiz-cuadrada", "");
   if (t.startsWith(aqui) && CLAVE.test(t.slice(aqui.length))) return { que: "caja", clave: t.slice(aqui.length) };
+  if (t.startsWith(tienda) && CLAVE.test(t.slice(tienda.length)))
+    return { que: "tienda", clave: t.slice(tienda.length) };
+  if (t.startsWith(pedido) && NUMERO.test(t.slice(pedido.length)))
+    return { que: "pedido", numero: t.slice(pedido.length) };
   if (t.startsWith(alla)) return { que: "nada", falta: `Ese código abre la caja de ${TIENDAS["al-cubo"]}.` };
   const x = leerCodigo(t, "raiz-cuadrada", ids);
   if (x && "id" in x) return { que: "planta", id: x.id };
