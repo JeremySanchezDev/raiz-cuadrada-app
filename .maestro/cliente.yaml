@@ -44,7 +44,7 @@ name: Pedir como cliente y entregar como vendedor
 - assertVisible: "Pedido entregado"
 - tapOn: "Volver"
 - assertVisible: "Por preparar"
-- tapOn: "Solo en este celular. Equipos y rol"
+- tapOn: ".* Equipos y rol"
 - scrollUntilVisible:
     element: "Cambiar a cliente"
 - takeScreenshot: 38-equipos

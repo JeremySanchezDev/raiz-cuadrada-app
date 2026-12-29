@@ -138,8 +138,8 @@ export function MiPedido() {
             </Texto>
           </View>
           <Texto tinta="savia2">
-            {c.cobrada ? `Pagado con ${c.detalle.toLowerCase()}` : envia ? "Pagas al recibirlo" : "Pagas al recogerlo"}.
-            De práctica, sin cobro.
+            {c.cobrada ? `Pagado con ${c.detalle}` : envia ? "Pagas al recibirlo" : "Pagas al recogerlo"}. De práctica,
+            sin cobro.
           </Texto>
         </View>
         {espera && c.de === "" && (

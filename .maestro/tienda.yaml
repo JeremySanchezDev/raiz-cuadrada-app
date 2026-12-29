@@ -36,8 +36,10 @@ name: Pedir en la tienda de otro
     visible: "Listo para recoger"
     timeout: 120000
 - takeScreenshot: 44-listo
+# «Entregado» también es el nombre del tercer paso: lo que cambia es que el código desaparece
 - extendedWaitUntil:
-    visible: "Entregado"
+    notVisible: "Muestra este código en la caja y llévatelo."
     timeout: 120000
+- assertNotVisible: "Listo para recoger"
 - waitForAnimationToEnd
 - takeScreenshot: 45-entregado

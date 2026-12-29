@@ -1,28 +1,45 @@
 # Raíz Cuadrada, la app
 
-La caja de un vivero, en el celular: se apunta la cámara al código QR de cada planta, se suma sola a la cuenta y se cobra. Es la compañera de la [tienda 3D Raíz Cuadrada](https://jeremysanchezdev.github.io/tiendas-3d/raiz-cuadrada/) y usa su misma base de datos.
+Un vivero en el celular, desde los dos lados del mostrador. Al abrirla se elige: comprar plantas, o atender la tienda y cobrar con la cámara. Es la compañera de la [tienda 3D Raíz Cuadrada](https://jeremysanchezdev.github.io/tiendas-3d/raiz-cuadrada/) y usa su misma base de datos.
 
 **[Descargar el APK para Android](https://github.com/JeremySanchezDev/raiz-cuadrada-app/releases/latest/download/raiz-cuadrada.apk)**
 
 <p>
-  <img src="docs/01-cobrar.png" width="19%" alt="Cobrar: la lista de plantas con su precio y lo que queda" />
-  <img src="docs/02-escanear.png" width="19%" alt="Escanear: la cámara lee el código de una monstera" />
-  <img src="docs/03-cuenta.png" width="19%" alt="Cuenta: forma de pago, billetes y vuelto" />
-  <img src="docs/08-ficha.png" width="19%" alt="Ficha de la monstera: precio y cuidados" />
-  <img src="docs/10-ventas.png" width="19%" alt="Ventas: lo cobrado cada día" />
+  <img src="docs/31-roles.png" width="16%" alt="Al abrirla: vengo a comprar o atiendo la tienda" />
+  <img src="docs/32-catalogo.png" width="16%" alt="Cliente: el catálogo con lo que queda de cada planta" />
+  <img src="docs/35-codigo.png" width="16%" alt="Cliente: el código con el que recoge su pedido" />
+  <img src="docs/02-escanear.png" width="16%" alt="Vendedor: la cámara lee el código de una monstera" />
+  <img src="docs/03-cuenta.png" width="16%" alt="Vendedor: forma de pago, billetes y vuelto" />
+  <img src="docs/10-ventas.png" width="16%" alt="Vendedor: lo cobrado cada día" />
 </p>
 
 Es un proyecto de práctica: los pagos son simulados y las notas de venta no tienen valor comercial.
 
-## Qué hace
+## Como cliente
+
+- **Elegir.** El catálogo con lo que queda de cada planta, o la cámara sobre la etiqueta de la que se tiene delante.
+- **Pedir.** Para recoger o con envío, y con la forma de pago que se prefiera.
+- **Recoger.** Cada pedido tiene su código QR y dice en qué va: recibido, listo o entregado. Se muestra en la caja y listo.
+
+## Como vendedor
 
 - **Cobrar.** Con la cámara o buscando por nombre. Efectivo con los billetes a la mano y el vuelto calculado, Yape, Plin, tarjeta o transferencia. La nota de venta se envía por donde quieras.
-- **Pedidos.** Lo que piden en la tienda 3D llega aquí: se prepara, se entrega y, si falta, se cobra.
-- **Plantas.** Cuidados, existencias y lo que hay que reponer. Al escanear una etiqueta se abre su ficha.
+- **Pedidos.** Lo que piden desde la app o la tienda 3D llega aquí: se prepara y se entrega leyendo el código del cliente.
+- **Plantas.** Cuidados, existencias y lo que hay que reponer.
 - **Ventas.** Lo cobrado por día, lo que más sale y cómo pagan.
-- **Una caja, varios equipos.** Se escanea el código que muestra la PC y los dos trabajan sobre la misma caja.
 
-Funciona sin internet. Lo vendido se guarda en el celular y se envía cuando vuelve la conexión.
+## Cómo se une a la tienda 3D
+
+Sola, la app es una tienda de práctica completa: se puede pedir como cliente y cambiar de lado para entregarlo. Para unirla, en el [sistema de ventas](https://jeremysanchezdev.github.io/tiendas-3d/raiz-cuadrada/ventas/) de la PC se abre «Usar en otro equipo», que muestra dos códigos:
+
+| Código            | Quién lo escanea | Qué permite                                                    |
+| ----------------- | ---------------- | -------------------------------------------------------------- |
+| Para quien vende  | el vendedor      | la misma caja en los dos equipos: ventas, existencias, pedidos |
+| Para tus clientes | el cliente       | ver lo que queda y pedir; ni ve las ventas ni abre la caja     |
+
+Con la tienda 3D abierta, el pedido del cliente llega ahí: quien atiende lo prepara, se camina hasta el mostrador y se recoge.
+
+Como vendedor funciona sin internet: lo vendido se guarda y se envía al volver la conexión. Para pedir en la tienda de otra persona sí hace falta. El nombre, la dirección y las notas no salen del celular.
 
 ## Con qué está hecha
 
@@ -54,7 +71,7 @@ npx expo start
 | `npm run web`     | la abre en el navegador; ahí guarda solo en ese equipo |
 | `npm run traer`   | actualiza las reglas y el catálogo desde la web        |
 
-Con cada cambio, GitHub Actions compila la app, enciende un celular Android virtual, le cuelga una etiqueta QR frente a la cámara y hace una venta completa ([`.maestro/venta.yaml`](.maestro/venta.yaml)). Una etiqueta `v*` publica el APK.
+Con cada cambio, GitHub Actions compila la app, enciende un celular Android virtual, le cuelga una etiqueta QR frente a la cámara y hace una venta completa ([`venta.yaml`](.maestro/venta.yaml)) y un pedido de punta a punta ([`cliente.yaml`](.maestro/cliente.yaml)). Una etiqueta `v*` publica el APK.
 
 El APK va firmado con la clave de desarrollo de Expo: sirve para instalarlo a mano, no para Google Play. Para iPhone, el mismo código se compila con una cuenta de desarrollo de Apple; ahí todavía no se ha probado.
 

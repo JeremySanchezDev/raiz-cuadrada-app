@@ -12,7 +12,7 @@ name: Abrir la caja de la PC
     visible: "Agregar Monstera.*"
     timeout: 15000
 # desde la pantalla de equipos, que queda abierta debajo de la cámara
-- tapOn: "Solo en este celular. Equipos y rol"
+- tapOn: ".* Equipos y rol"
 - takeScreenshot: 11-equipos
 - tapOn: "Escanear el código de la PC"
 - extendedWaitUntil:
