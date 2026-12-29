@@ -195,7 +195,7 @@ export function Buscador({ valor, alEscribir }: { valor: string; alEscribir(t: s
         returnKeyType="search"
         style={[letra.cuerpo, { flex: 1, height: DEDO, color: color.savia, paddingVertical: 0, lineHeight: undefined }]}
       />
-      {/* su sitio queda reservado: si el campo cambiara de ancho al escribir, Android dejaría de mostrar el texto */}
+      {/* su sitio queda reservado: cuando el campo cambiaba de tamaño al escribir, Android no dibujaba el texto */}
       <View style={{ width: DEDO, height: DEDO }}>
         {valor !== "" && (
           <Pressable

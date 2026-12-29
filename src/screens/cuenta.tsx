@@ -1,5 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { ScrollView, TextInput, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,7 +33,8 @@ function Efectivo({ total }: { total: number }) {
           accessibilityLabel="Con cuánto paga, en soles"
           keyboardType="decimal-pad"
           maxLength={9}
-          selectTextOnFocus
+          // empieza de cero al tocarlo; con selectTextOnFocus, Android vuelve a seleccionar todo tras cada tecla
+          onFocus={() => caja.pon({ recibido: "" })}
           style={[
             letra.fuerte,
             {
@@ -67,6 +69,7 @@ function Efectivo({ total }: { total: number }) {
 export function Cuenta() {
   const router = useRouter(),
     abajo = useSafeAreaInsets().bottom,
+    cabeza = useHeaderHeight(),
     d = useDatos(),
     { lineas, pago, falta } = useCaja(),
     t = caja.suma(),
@@ -87,7 +90,7 @@ export function Cuenta() {
       </View>
     );
   return (
-    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={64} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={cabeza} style={{ flex: 1 }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: espacio.xl }}>
         {lineas.map((l) => {
           const a = articulo(l.id);
