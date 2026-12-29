@@ -1,0 +1,28 @@
+# Lo que se escribe se ve, en cada campo. Se mira en las capturas: el texto puede estar y no dibujarse.
+appId: dev.jeremysanchez.raizcuadrada
+name: Escribir en los campos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Agregar Monstera.*"
+    timeout: 60000
+- tapOn: "Buscar una planta"
+- inputText: "lavanda"
+- waitForAnimationToEnd
+- takeScreenshot: 21-buscar
+- tapOn: "Borrar la búsqueda"
+- inputText: "potus"
+- hideKeyboard
+- waitForAnimationToEnd
+- takeScreenshot: 22-buscar-sin-teclado
+- tapOn: "Agregar Potus.*"
+- tapOn: "Potus, .*"
+- tapOn: "Efectivo"
+- tapOn: "Con cuánto paga, en soles"
+- inputText: "50"
+- waitForAnimationToEnd
+- takeScreenshot: 23-importe
+- assertVisible: "Vuelto"
+- tapOn: "Cobrar, .*"
+- assertVisible: "Venta cobrada"

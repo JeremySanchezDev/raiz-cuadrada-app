@@ -10,6 +10,9 @@ sleep 15
 adb logcat -c
 maestro test --test-output-dir capturas/maestro ".maestro/$PRUEBA.yaml"
 R=$?
+if [ "$PRUEBA" = venta ]; then
+  maestro test --test-output-dir capturas/escribir .maestro/escribir.yaml || R=1
+fi
 mv ./*.png capturas/ 2>/dev/null
 adb exec-out screencap -p > capturas/final.png
 adb logcat -d -v time > capturas/registro.txt

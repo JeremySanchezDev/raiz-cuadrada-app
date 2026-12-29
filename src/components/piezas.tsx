@@ -193,18 +193,21 @@ export function Buscador({ valor, alEscribir }: { valor: string; alEscribir(t: s
         accessibilityLabel="Buscar una planta"
         autoCorrect={false}
         returnKeyType="search"
-        style={[letra.cuerpo, { flex: 1, color: color.savia, paddingVertical: espacio.sm, lineHeight: undefined }]}
+        style={[letra.cuerpo, { flex: 1, height: DEDO, color: color.savia, paddingVertical: 0, lineHeight: undefined }]}
       />
-      {valor !== "" && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Borrar la búsqueda"
-          onPress={() => alEscribir("")}
-          style={{ width: DEDO, height: DEDO, alignItems: "center", justifyContent: "center" }}
-        >
-          <Icono de="cerrar" t={18} tinta="savia2" />
-        </Pressable>
-      )}
+      {/* su sitio queda reservado: si el campo cambiara de ancho al escribir, Android dejaría de mostrar el texto */}
+      <View style={{ width: DEDO, height: DEDO }}>
+        {valor !== "" && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Borrar la búsqueda"
+            onPress={() => alEscribir("")}
+            style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+          >
+            <Icono de="cerrar" t={18} tinta="savia2" />
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
