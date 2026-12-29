@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { type ComponentRef, useRef } from "react";
 import { TextInput, type TextInputProps, View } from "react-native";
 import { canto, color, DEDO, espacio, letra } from "@/theme";
 import { Falta } from "./piezas";
@@ -20,7 +20,7 @@ export function Campo({
   autoComplete?: TextInputProps["autoComplete"];
   alEscribir(t: string): void;
 }) {
-  const campo = useRef<TextInput>(null);
+  const campo = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <View style={{ gap: espacio.sm }}>
       <Texto de="fuerte" onPress={() => campo.current?.focus()}>
