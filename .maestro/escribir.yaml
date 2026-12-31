@@ -4,6 +4,15 @@ name: Escribir en los campos
 ---
 - launchApp:
     clearState: true
+# el lanzador del Android virtual a veces no responde y su aviso tapa la app
+- extendedWaitUntil:
+    visible: "Atiendo la tienda.*|Wait"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible: "Atiendo la tienda.*"
     timeout: 60000

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Raíz Cuadrada",
     "slug": "raiz-cuadrada-app",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/iconos/icono.png",
     "scheme": "raizcuadrada",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "dev.jeremysanchez.raizcuadrada",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#1f5a38",
         "foregroundImage": "./assets/iconos/frente.png",

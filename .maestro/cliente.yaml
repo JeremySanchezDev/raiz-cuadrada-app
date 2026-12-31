@@ -4,6 +4,15 @@ name: Pedir como cliente y entregar como vendedor
 ---
 - launchApp:
     clearState: true
+# el lanzador del Android virtual a veces no responde y su aviso tapa la app
+- extendedWaitUntil:
+    visible: "Vengo a comprar.*|Wait"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Wait"
+    commands:
+      - tapOn: "Wait"
 - extendedWaitUntil:
     visible: "Vengo a comprar.*"
     timeout: 60000
