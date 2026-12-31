@@ -58,7 +58,7 @@ export function Entrega() {
     );
   return (
     <ScrollView>
-      <PorAtender v={v} ahora={ahora} />
+      <PorAtender v={v} ahora={ahora} comprueba />
     </ScrollView>
   );
 }

@@ -1,10 +1,12 @@
-import { enlaceCaja, enlacePedido, enlaceTienda, leerCodigo, TIENDAS } from "@motor/codigo";
+import { enlaceCaja, enlacePedido, enlaceTienda, leerCodigo, leerLista, TIENDAS } from "@motor/codigo";
+import type { Linea } from "@motor/dinero";
 
 /** Lo que dice un código visto por la cámara. */
 export type Visto =
   | { que: "planta"; id: string }
   | { que: "caja" | "tienda"; clave: string }
   | { que: "pedido"; numero: string }
+  | { que: "lista"; lineas: Linea[] }
   | { que: "nada"; falta: string };
 
 const CLAVE = /^[\w-]{32,64}$/,
@@ -21,7 +23,10 @@ export function leer(texto: string, ids: Iterable<string>): Visto {
   if (t.startsWith(pedido) && NUMERO.test(t.slice(pedido.length)))
     return { que: "pedido", numero: t.slice(pedido.length) };
   if (t.startsWith(alla)) return { que: "nada", falta: `Ese código abre la caja de ${TIENDAS["al-cubo"]}.` };
-  const x = leerCodigo(t, "raiz-cuadrada", ids);
+  const todos = new Set(ids),
+    lineas = leerLista(t, "raiz-cuadrada", (id) => todos.has(id));
+  if (lineas) return lineas.length ? { que: "lista", lineas } : { que: "nada", falta: "Esa lista está vacía." };
+  const x = leerCodigo(t, "raiz-cuadrada", todos);
   if (x && "id" in x) return { que: "planta", id: x.id };
   return { que: "nada", falta: x?.falta ?? "Ese código no es de la tienda." };
 }

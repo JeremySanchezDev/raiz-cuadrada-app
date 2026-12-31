@@ -37,6 +37,8 @@ Sola, la app es una tienda de práctica completa: se puede pedir como cliente y 
 | Para quien vende  | el vendedor      | la misma caja en los dos equipos: ventas, existencias, pedidos |
 | Para tus clientes | el cliente       | ver lo que queda y pedir; ni ve las ventas ni abre la caja     |
 
+En la tienda 3D también se puede sacar un celular, escanear las plantas y pagar ahí mismo. Su código «Pasarlo a mi celular» trae esa lista a esta app, que la convierte en un pedido. Al entregar, quien vende lee el código del cliente y marca cada planta antes de dársela.
+
 Con la tienda 3D abierta, el pedido del cliente llega ahí: quien atiende lo prepara, se camina hasta el mostrador y se recoge.
 
 Como vendedor funciona sin internet: lo vendido se guarda y se envía al volver la conexión. Para pedir en la tienda de otra persona sí hace falta. El nombre, la dirección y las notas no salen del celular.

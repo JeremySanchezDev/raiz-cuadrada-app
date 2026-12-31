@@ -4,15 +4,16 @@ import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { cuantos, soles, unidades } from "@motor/dinero";
+import { cuantos, soles, total, unidades } from "@motor/dinero";
 import { hay } from "@motor/ventas/libro";
 import { Boton } from "@/components/boton";
 import { Icono, type NombreIcono } from "@/components/icono";
 import { Cantidad, Falta, Foto } from "@/components/piezas";
 import { Texto } from "@/components/texto";
+import { agregar, llevar, llevarLista, useCarrito } from "@/compra";
 import { leer, unaVez } from "@/lector";
 import { inicio, useRol } from "@/rol";
-import { articulo, caja, libro, nube, useCaja, useDatos } from "@/tienda";
+import { articulo, caja, libro, nube, useCaja, useDatos, useHay } from "@/tienda";
 import { abrir } from "@/por-abrir";
 import { canto, color, espacio } from "@/theme";
 
@@ -30,6 +31,7 @@ const NO_ES = {
   caja: "Ese código abre la caja: es para quien vende. Pide el de clientes.",
   tienda: "Ese código es para clientes. El de la caja está en «Para quien vende».",
   pedido: "Ese es el código de un pedido. Se muestra en la caja al recogerlo.",
+  lista: "Esa es una lista de compra. Busca el otro código.",
 } as const;
 function Redondo({ de, dice, alTocar, si }: { de: NombreIcono; dice: string; alTocar(): void; si?: boolean }) {
   return (
@@ -74,6 +76,34 @@ function Mira() {
     </View>
   );
 }
+/** Lo que se acaba de leer, para sumarlo ahí mismo y seguir con lo siguiente. */
+function Leida({ id, lleva }: { id: string; lleva: number }) {
+  const router = useRouter(),
+    { nombre, precio } = articulo(id),
+    quedan = useHay(id);
+  return (
+    <View style={{ gap: espacio.sm }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.md }}>
+        <Foto id={id} />
+        <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
+          <Texto de="fuerte">{nombre}</Texto>
+          <Texto de="menor" tinta="savia2">
+            {soles(precio)}
+          </Texto>
+        </View>
+        {lleva > 0 && <Cantidad id={id} n={lleva} tope={quedan} alCambiar={(k) => llevar(id, k)} />}
+      </View>
+      {!lleva && (
+        <Boton texto={quedan ? "Agregar a mi pedido" : "Agotado"} apagado={!quedan} alTocar={() => agregar(id)} />
+      )}
+      <Boton
+        texto="Ver cómo cuidarla"
+        variante="callado"
+        alTocar={() => router.push({ pathname: "/planta/[id]", params: { id } })}
+      />
+    </View>
+  );
+}
 export function Escanear() {
   const router = useRouter(),
     q = useLocalSearchParams<{ para?: string }>().para,
@@ -89,8 +119,10 @@ export function Escanear() {
     sale = useRef(false),
     d = useDatos(),
     { lineas, hecha } = useCaja(),
+    carrito = useCarrito((s) => s.lineas),
+    /** quien compra va sumando a su pedido sin salir de la cámara */ elige = compra && para === "mirar",
     n = hecha ? 0 : unidades(lineas),
-    lleva = ultimo ? cuantos(lineas, ultimo) : 0,
+    lleva = ultimo ? cuantos(elige ? carrito : lineas, ultimo) : 0,
     volver = (): void => (router.canGoBack() ? router.back() : router.replace(inicio())),
     vibra = (bien: boolean): void =>
       void Haptics.notificationAsync(
@@ -113,6 +145,22 @@ export function Escanear() {
         sale.current = true;
         abrir(v.clave);
         router.dismissTo("/equipos");
+      } else if (v.que === "lista" && elige) {
+        vibra(true);
+        sale.current = true;
+        llevarLista(v.lineas);
+        router.dismissTo("/compra/pedido");
+      } else if (v.que === "lista" && para === "cobrar") {
+        const va = v.lineas
+          .map((l) => Array.from({ length: l.n }, () => caja.pasar(l.id)).every(Boolean))
+          .every(Boolean);
+        vibra(va);
+        setUltimo(v.lineas.at(-1)!.id);
+        setFalta(va ? "" : caja.use.getState().falta);
+      } else if (v.que === "planta" && elige) {
+        vibra(true);
+        setUltimo(v.id);
+        setFalta("");
       } else if (v.que === "planta" && para === "mirar") {
         vibra(true);
         sale.current = true;
@@ -215,6 +263,8 @@ export function Escanear() {
           <Texto>Quien atiende lo tiene en su sistema de ventas, en «Usar en otro equipo», «Para tus clientes».</Texto>
         ) : para === "pedido" ? (
           !falta && <Texto tinta="savia2">El cliente lo tiene en su app, en «Mis compras».</Texto>
+        ) : elige && ultimo ? (
+          <Leida id={ultimo} lleva={lleva} />
         ) : ultimo && lleva > 0 ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: espacio.md }}>
             <Foto id={ultimo} />
@@ -230,10 +280,19 @@ export function Escanear() {
           !falta && (
             <Texto tinta="savia2">
               {para === "mirar"
-                ? `Apunta al QR de su etiqueta para ver cómo cuidarla${compra ? " y llevarla" : ""}.`
+                ? compra
+                  ? "Apunta al QR de cada planta y súmala a tu pedido. También lee la lista que armaste en la web."
+                  : "Apunta al QR de su etiqueta para ver cómo cuidarla."
                 : "Apunta al QR de cada etiqueta: se suma sola a la cuenta."}
             </Texto>
           )
+        )}
+        {elige && unidades(carrito) > 0 && (
+          <Boton
+            texto="Ver mi pedido"
+            dato={soles(total(carrito, (id) => articulo(id).precio))}
+            alTocar={() => router.dismissTo("/compra/pedido")}
+          />
         )}
         {para === "cobrar" && n > 0 && (
           <Boton texto="Ver la cuenta" dato={soles(caja.suma())} alTocar={() => router.replace("/cuenta")} />

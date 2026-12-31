@@ -49,6 +49,14 @@ useCarrito.subscribe((s, a) => {
 });
 export const llevar = (id: string, n: number): void =>
   pon({ lineas: poner(ve().lineas, id, n, compras.quedan()[id] ?? 0), falta: "" });
+/** Suma una lista entera, sin pasar de lo que queda. */
+export const llevarLista = (L: readonly Linea[]): void => {
+  const quedan = compras.quedan();
+  pon({
+    lineas: L.reduce((R, { id, n }) => poner(R, id, Math.max(cuantos(R, id), n), quedan[id] ?? 0), ve().lineas),
+    falta: "",
+  });
+};
 export const agregar = (id: string): void => llevar(id, cuantos(ve().lineas, id) + 1);
 export function escribir(x: Partial<Datos>): void {
   const errores = { ...ve().errores };
